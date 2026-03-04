@@ -134,7 +134,6 @@ export default function BuildComparison() {
         <Layout.Header>
           <BuildCompareHeaderContent
             buildDetails={headBuildDetailsQuery.data}
-            projectId={headBuildDetailsQuery.data.project_slug}
             headArtifactId={headArtifactId}
             baseArtifactId={baseArtifactId}
             onRerunComparison={() => rerunComparison()}

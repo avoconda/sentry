@@ -65,7 +65,7 @@ export default function BuildDetails() {
       ],
       {
         staleTime: 0,
-        enabled: !!projectId && !!artifactId,
+        enabled: !!artifactId,
         refetchInterval: query => {
           const data = query.state.data;
           const sizeInfo = data?.[0]?.size_info;
@@ -103,7 +103,7 @@ export default function BuildDetails() {
           // Keep default behaviour otherwise:
           return failureCount < 2;
         },
-        enabled: !!projectId && !!artifactId,
+        enabled: !!artifactId,
       }
     );
 
@@ -138,9 +138,11 @@ export default function BuildDetails() {
   });
 
   const buildDetails = buildDetailsQuery.data;
+  // Use project slug from API response, falling back to URL param for backward compatibility
+  const resolvedProjectId = buildDetails?.project_slug ?? projectId;
   const version = buildDetails?.app_info?.version;
   const buildNumber = buildDetails?.app_info?.build_number;
-  const project = ProjectsStore.getBySlug(projectId);
+  const project = ProjectsStore.getBySlug(resolvedProjectId);
   const projectType = project?.platform ?? null;
 
   let title = t('Build details');
@@ -198,7 +200,7 @@ export default function BuildDetails() {
         <Layout.Header>
           <BuildDetailsHeaderContent
             buildDetailsQuery={buildDetailsQuery}
-            projectId={projectId}
+            projectId={resolvedProjectId}
             artifactId={artifactId}
             projectType={projectType}
           />
@@ -211,7 +213,7 @@ export default function BuildDetails() {
                 buildDetailsData={buildDetailsQuery.data}
                 isBuildDetailsPending={buildDetailsQuery.isLoading}
                 artifactId={artifactId}
-                projectId={projectId}
+                projectId={resolvedProjectId}
               />
             </BuildDetailsSide>
             <BuildDetailsMain>
@@ -222,7 +224,7 @@ export default function BuildDetails() {
                 buildDetailsData={buildDetailsQuery.data}
                 isBuildDetailsPending={buildDetailsQuery.isLoading}
                 projectType={projectType}
-                projectId={projectId}
+                projectId={resolvedProjectId}
               />
             </BuildDetailsMain>
           </UrlParamBatchProvider>

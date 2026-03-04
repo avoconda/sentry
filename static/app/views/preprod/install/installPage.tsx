@@ -60,10 +60,7 @@ export default function InstallPage() {
                   </Container>
                 </Container>
                 {buildDetailsQuery.data && (
-                  <BuildVcsInfo
-                    buildDetailsData={buildDetailsQuery.data}
-                    projectId={buildDetailsQuery.data.project_slug}
-                  />
+                  <BuildVcsInfo buildDetailsData={buildDetailsQuery.data} />
                 )}
               </Flex>
             </Layout.Main>
