@@ -9,6 +9,7 @@ from django.db import router, transaction
 from sentry import features
 from sentry.integrations.types import IntegrationProviderSlug
 from sentry.locks import locks
+from sentry.models.commitcomparison import CommitComparison
 from sentry.preprod.build_distribution_utils import is_installable_artifact
 from sentry.preprod.integration_utils import get_github_client
 from sentry.preprod.models import PreprodArtifact
@@ -110,7 +111,7 @@ def create_preprod_pr_comment_task(
             if not installable_siblings:
                 return
 
-            existing_comment_id = _find_existing_comment_id(installable_siblings)
+            existing_comment_id = _find_existing_comment_id_for_commit(commit_comparison)
             comment_body = format_pr_comment(installable_siblings)
 
             try:
@@ -173,6 +174,22 @@ def _find_existing_comment_id(artifacts: list[PreprodArtifact]) -> str | None:
         if comment_id and build_dist.get("success"):
             return str(comment_id)
     return None
+
+
+def _find_existing_comment_id_for_commit(commit_comparison: CommitComparison) -> str | None:
+    """
+    Find existing PR comment ID across all artifacts for the commit.
+
+    This queries all artifacts for the commit (not just deduplicated siblings)
+    to handle re-uploads where a newer artifact replaces an older one that
+    already posted a comment. Without this, re-uploads would create duplicate
+    comments instead of updating the existing one.
+    """
+    all_artifacts = PreprodArtifact.objects.filter(
+        commit_comparison=commit_comparison
+    ).only("extras")
+
+    return _find_existing_comment_id(list(all_artifacts))
 
 
 def _update_posted_pr_comment(
